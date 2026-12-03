@@ -21,7 +21,6 @@ import { BassStringsComponent } from './bass-strings.component';
         <div class="hero__gradient hero__gradient--2"></div>
         <div class="hero__gradient hero__gradient--3"></div>
       </div>
-      <app-bass-strings [soundEnabled]="soundOn()" />
 
       <div class="hero__content container">
         <p class="hero__badge hero-animate">
@@ -36,31 +35,34 @@ import { BassStringsComponent } from './bass-strings.component';
         <p class="hero__subtitle hero-animate">{{ 'hero.subtitle' | translate }}</p>
 
         <div class="hero__actions hero-animate">
-          <a routerLink="/contact" class="hero__btn hero__btn--primary">
-            {{ 'hero.ctaStart' | translate }}
-          </a>
           <a
             routerLink="/"
             fragment="work"
             appAnchorLink="work"
-            class="hero__btn hero__btn--secondary"
+            class="hero__btn hero__btn--primary"
           >
             {{ 'hero.ctaWork' | translate }}
+          </a>
+          <a routerLink="/contact" class="hero__btn hero__btn--secondary">
+            {{ 'hero.ctaStart' | translate }}
           </a>
         </div>
       </div>
 
-      <div class="hero__strings-ui hero-animate">
-        <span class="hero__hint mono-label">{{ 'hero.pluckHint' | translate }}</span>
-        <button
-          type="button"
-          class="hero__sound-toggle"
-          (click)="toggleSound()"
-          [attr.aria-pressed]="soundOn()"
-          [attr.aria-label]="'hero.soundToggle' | translate"
-        >
-          {{ soundOn() ? '🔊' : '🔇' }}
-        </button>
+      <div class="hero__instrument">
+        <app-bass-strings [soundEnabled]="soundOn()" />
+        <div class="hero__strings-ui hero-animate">
+          <span class="hero__hint mono-label">{{ 'hero.pluckHint' | translate }}</span>
+          <button
+            type="button"
+            class="hero__sound-toggle"
+            (click)="toggleSound()"
+            [attr.aria-pressed]="soundOn()"
+            [attr.aria-label]="'hero.soundToggle' | translate"
+          >
+            {{ soundOn() ? '🔊' : '🔇' }}
+          </button>
+        </div>
       </div>
     </section>
   `,
@@ -69,9 +71,9 @@ import { BassStringsComponent } from './bass-strings.component';
 
     .hero {
       position: relative;
-      min-height: calc(100vh - var(--header-height));
+      min-height: calc(100svh - var(--header-height));
       display: flex;
-      align-items: center;
+      flex-direction: column;
       overflow: hidden;
     }
 
@@ -118,7 +120,12 @@ import { BassStringsComponent } from './bass-strings.component';
       position: relative;
       z-index: 1;
       max-width: 760px;
-      padding-bottom: clamp(4rem, 12vh, 8rem);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding-block: clamp(2rem, 7vh, 5rem) 2rem;
     }
 
     .hero__badge {
@@ -129,14 +136,20 @@ import { BassStringsComponent } from './bass-strings.component';
       margin-bottom: 1.5rem;
       font-family: var(--font-mono);
       font-size: 0.8125rem;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.02em;
       color: var(--text-secondary);
       border: 1px solid var(--border-subtle);
       border-radius: 999px;
       background: var(--bg-glass);
     }
 
+    :host-context(html[lang='ka']) .hero__badge {
+      font-family: var(--font-body);
+      letter-spacing: normal;
+    }
+
     .hero__badge-dot {
+      flex-shrink: 0;
       width: 8px;
       height: 8px;
       border-radius: 50%;
@@ -165,7 +178,7 @@ import { BassStringsComponent } from './bass-strings.component';
       color: var(--text-secondary);
       line-height: 1.7;
       max-width: 600px;
-      margin-bottom: 2.5rem;
+      margin-bottom: 1.5rem;
     }
 
     .hero__actions {
@@ -186,10 +199,20 @@ import { BassStringsComponent } from './bass-strings.component';
       }
     }
 
+    .hero__instrument {
+      position: relative;
+      min-height: clamp(8rem, 20svh, 12rem);
+      display: flex;
+      align-items: flex-end;
+      padding: 1rem clamp(1rem, 4vw, 2rem);
+    }
+
+    app-bass-strings {
+      inset: 0 0 3.5rem;
+      mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+    }
+
     .hero__strings-ui {
-      position: absolute;
-      left: clamp(1rem, 4vw, 2rem);
-      bottom: 1.25rem;
       z-index: 1;
       display: flex;
       align-items: center;
@@ -227,11 +250,6 @@ import { BassStringsComponent } from './bass-strings.component';
       }
     }
 
-    @media (pointer: coarse) {
-      .hero__hint {
-        display: none;
-      }
-    }
   `,
 })
 export class HeroComponent {

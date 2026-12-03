@@ -14,6 +14,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
+import { TranslateModule } from '@ngx-translate/core';
 
 import { NavItem } from '@core/models/nav.model';
 import { SectionScrollService } from '@core/services/section-scroll.service';
@@ -22,10 +23,10 @@ import { NavLinkComponent } from '@shared/components/nav-link/nav-link.component
 @Component({
   selector: 'app-pill-nav',
   standalone: true,
-  imports: [NavLinkComponent],
+  imports: [NavLinkComponent, TranslateModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <nav class="pill-nav" aria-label="Main navigation">
+    <nav class="pill-nav" [attr.aria-label]="'a11y.mainNavigation' | translate">
       <div class="pill-nav__track" #track>
         <div
           class="pill-nav__indicator"

@@ -1,10 +1,10 @@
 # Mikheil Mamniashvili — Portfolio
 
-Premium personal portfolio website built with **Angular 21**, featuring SSR, dark/light themes, English/Georgian i18n, and a modern dark-tech aesthetic.
+Premium personal portfolio website built with **Angular 22**, featuring SSR, dark/light themes, English/Georgian i18n, and a modern dark-tech aesthetic.
 
 ## Tech Stack
 
-- Angular 21 (standalone components, signals, zoneless)
+- Angular 22 (standalone components, signals, zoneless)
 - TypeScript
 - SCSS with CSS custom properties
 - Angular SSR + prerendering
@@ -14,7 +14,7 @@ Premium personal portfolio website built with **Angular 21**, featuring SSR, dar
 
 ## Prerequisites
 
-- Node.js 20+
+- Node.js 22.22.3 or later in the 22.x line (also Node.js 24.15+ in the 24.x line or Node.js 26+)
 - npm 10+
 
 ## Getting Started

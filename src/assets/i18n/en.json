@@ -9,13 +9,13 @@
     "contact": "Contact"
   },
   "hero": {
-    "availability": "Available for new projects — remote, UTC+4",
-    "headlineStart": "I build fast, polished web apps",
-    "headlineAccent": "that move your business forward.",
-    "subtitle": "Senior Frontend Engineer with 6+ years in Angular and TypeScript. I’ve shipped 10+ production applications across fintech, SaaS, iGaming, and construction — and I care as much about how your product feels as how it’s built.",
+    "availability": "Available for projects · UTC+4",
+    "headlineStart": "I build fast,",
+    "headlineAccent": "polished web apps.",
+    "subtitle": "Senior frontend engineer. 6+ years with Angular and TypeScript, and 10+ production apps shipped.",
     "ctaStart": "Start a project",
     "ctaWork": "See my work",
-    "pluckHint": "psst — try plucking the strings",
+    "pluckHint": "Try plucking the strings",
     "soundToggle": "Toggle pluck sound"
   },
   "services": {
@@ -397,6 +397,17 @@
     "builtWith": "Built with"
   },
   "a11y": {
+    "openMenu": "Open navigation menu",
+    "closeMenu": "Close navigation menu",
+    "mainNavigation": "Main navigation",
+    "mobileNavigation": "Mobile navigation",
+    "switchToLight": "Switch to light theme",
+    "switchToDark": "Switch to dark theme",
+    "switchToGeorgian": "Switch to Georgian",
+    "switchToEnglish": "Switch to English",
+    "previousImage": "Previous image",
+    "nextImage": "Next image",
+    "showImage": "Show image {{number}}",
     "skipToContent": "Skip to main content"
   }
 }

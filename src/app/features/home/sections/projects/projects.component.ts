@@ -25,6 +25,8 @@ import { SectionHeadingComponent } from '@shared/components/section-heading/sect
         <div class="projects__grid">
           @for (project of projects; track project.id) {
             <app-project-card
+              [featured]="project.id === 'fintech'"
+              [class.projects__featured]="project.id === 'fintech'"
               [titleKey]="project.titleKey"
               [descriptionKey]="project.descriptionKey"
               [detailsKey]="project.detailsKey"
@@ -46,8 +48,15 @@ import { SectionHeadingComponent } from '@shared/components/section-heading/sect
       grid-template-columns: 1fr;
 
       @include mixins.respond-to(md) {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+      @include mixins.respond-to(lg) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .projects__featured {
+      grid-column: 1 / -1;
     }
   `,
 })

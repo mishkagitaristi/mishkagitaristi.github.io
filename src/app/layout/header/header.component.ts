@@ -2,12 +2,15 @@ import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   HostListener,
   effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 
 import { NAV_ITEMS } from '@core/config/nav.config';
 import { PERSON } from '@core/config/person.config';
@@ -23,6 +26,7 @@ import { ThemeToggleComponent } from '@shared/components/theme-toggle/theme-togg
   standalone: true,
   imports: [
     RouterLink,
+    TranslateModule,
     ThemeToggleComponent,
     LanguageSwitcherComponent,
     NavLinkComponent,
@@ -49,11 +53,12 @@ import { ThemeToggleComponent } from '@shared/components/theme-toggle/theme-togg
           <app-theme-toggle />
           <button
             type="button"
+            #menuButton
             class="header__menu-btn"
             (click)="toggleMenu()"
             [attr.aria-expanded]="menuOpen()"
-            aria-controls="mobile-menu"
-            aria-label="Toggle navigation menu"
+            [attr.aria-controls]="menuOpen() ? 'mobile-menu' : null"
+            [attr.aria-label]="(menuOpen() ? 'a11y.closeMenu' : 'a11y.openMenu') | translate"
           >
             <span class="header__hamburger" [class.header__hamburger--open]="menuOpen()">
               <span></span>
@@ -68,7 +73,7 @@ import { ThemeToggleComponent } from '@shared/components/theme-toggle/theme-togg
         <nav
           id="mobile-menu"
           class="header__mobile-menu"
-          aria-label="Mobile navigation"
+          [attr.aria-label]="'a11y.mobileNavigation' | translate"
           @menuSlide
         >
           <div class="header__mobile-links">
@@ -81,10 +86,6 @@ import { ThemeToggleComponent } from '@shared/components/theme-toggle/theme-togg
                 (navigated)="closeMenu()"
               />
             }
-          </div>
-          <div class="header__mobile-actions">
-            <app-language-switcher />
-            <app-theme-toggle />
           </div>
         </nav>
       }
@@ -254,13 +255,6 @@ import { ThemeToggleComponent } from '@shared/components/theme-toggle/theme-togg
       }
     }
 
-    .header__mobile-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      margin-top: auto;
-      padding-top: 2rem;
-    }
   `,
 })
 export class HeaderComponent {
@@ -270,6 +264,7 @@ export class HeaderComponent {
   protected readonly scrolled = signal(false);
   protected readonly menuOpen = signal(false);
 
+  private readonly menuButton = viewChild.required<ElementRef<HTMLButtonElement>>('menuButton');
   private readonly document = inject(DOCUMENT);
 
   constructor() {
@@ -293,7 +288,10 @@ export class HeaderComponent {
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
-    this.closeMenu();
+    if (this.menuOpen()) {
+      this.closeMenu();
+      this.menuButton().nativeElement.focus();
+    }
   }
 
   toggleMenu(): void {

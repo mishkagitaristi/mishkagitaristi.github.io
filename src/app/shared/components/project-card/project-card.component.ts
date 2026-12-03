@@ -15,7 +15,7 @@ import { expandCollapse } from '../../animations/portfolio.animations';
   changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [expandCollapse],
   template: `
-    <article class="project-card stagger-item">
+    <article class="project-card stagger-item" [class.project-card--featured]="featured()">
       <div class="project-card__carousel">
         <img
           [src]="images()[currentIndex()]"
@@ -31,7 +31,7 @@ import { expandCollapse } from '../../animations/portfolio.animations';
               type="button"
               class="project-card__nav"
               (click)="prev()"
-              aria-label="Previous image"
+              [attr.aria-label]="'a11y.previousImage' | translate"
             >
               ‹
             </button>
@@ -42,7 +42,8 @@ import { expandCollapse } from '../../animations/portfolio.animations';
                   class="project-card__dot"
                   [class.project-card__dot--active]="$index === currentIndex()"
                   (click)="goTo($index)"
-                  [attr.aria-label]="'Image ' + ($index + 1)"
+                  [attr.aria-label]="'a11y.showImage' | translate: { number: $index + 1 }"
+                  [attr.aria-current]="$index === currentIndex() ? 'true' : null"
                 ></button>
               }
             </div>
@@ -50,7 +51,7 @@ import { expandCollapse } from '../../animations/portfolio.animations';
               type="button"
               class="project-card__nav"
               (click)="next()"
-              aria-label="Next image"
+              [attr.aria-label]="'a11y.nextImage' | translate"
             >
               ›
             </button>
@@ -60,14 +61,14 @@ import { expandCollapse } from '../../animations/portfolio.animations';
 
       <div class="project-card__content">
         <h3 class="project-card__title">{{ titleKey() | translate }}</h3>
-        <p class="project-card__description">{{ descriptionKey() | translate }}</p>
-
         @if (resultKey()) {
           <p class="project-card__result">
             <span class="project-card__result-label">{{ 'projects.resultLabel' | translate }}</span>
             {{ resultKey()! | translate }}
           </p>
         }
+
+        <p class="project-card__description">{{ descriptionKey() | translate }}</p>
 
         <div class="project-card__tags">
           @for (tag of tags(); track tag) {
@@ -105,6 +106,33 @@ import { expandCollapse } from '../../animations/portfolio.animations';
       &:hover {
         transform: translateY(-4px);
         box-shadow: var(--shadow-md);
+      }
+    }
+
+    .project-card--featured {
+      @include mixins.respond-to(md) {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        align-items: center;
+
+        .project-card__carousel {
+          align-self: stretch;
+          aspect-ratio: auto;
+          min-height: 20rem;
+        }
+
+        .project-card__image {
+          position: absolute;
+          inset: 0;
+        }
+
+        .project-card__content {
+          padding: clamp(1.5rem, 4vw, 3rem);
+        }
+
+        .project-card__title {
+          font-size: clamp(1.5rem, 3vw, 2.25rem);
+        }
       }
     }
 
@@ -262,6 +290,7 @@ import { expandCollapse } from '../../animations/portfolio.animations';
   `,
 })
 export class ProjectCardComponent {
+  readonly featured = input(false);
   readonly titleKey = input.required<string>();
   readonly descriptionKey = input.required<string>();
   readonly detailsKey = input.required<string>();

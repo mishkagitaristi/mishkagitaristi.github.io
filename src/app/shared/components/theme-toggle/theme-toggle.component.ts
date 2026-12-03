@@ -1,17 +1,19 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { TranslateModule } from '@ngx-translate/core';
 
 import { ThemeService } from '@core/services/theme.service';
 
 @Component({
   selector: 'app-theme-toggle',
   standalone: true,
+  imports: [TranslateModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button
       type="button"
       class="theme-toggle"
       (click)="themeService.toggleTheme()"
-      [attr.aria-label]="themeService.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+      [attr.aria-label]="(themeService.theme() === 'dark' ? 'a11y.switchToLight' : 'a11y.switchToDark') | translate"
     >
       @if (themeService.theme() === 'dark') {
         <span aria-hidden="true">☀️</span>

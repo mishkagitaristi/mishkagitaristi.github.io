@@ -1,17 +1,19 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { TranslateModule } from '@ngx-translate/core';
 
 import { LanguageService } from '@core/services/language.service';
 
 @Component({
   selector: 'app-language-switcher',
   standalone: true,
+  imports: [TranslateModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button
       type="button"
       class="lang-switcher"
       (click)="languageService.toggleLanguage()"
-      [attr.aria-label]="'Switch language to ' + (languageService.language() === 'en' ? 'Georgian' : 'English')"
+      [attr.aria-label]="(languageService.language() === 'en' ? 'a11y.switchToGeorgian' : 'a11y.switchToEnglish') | translate"
     >
       {{ languageService.language() === 'en' ? 'KA' : 'EN' }}
     </button>

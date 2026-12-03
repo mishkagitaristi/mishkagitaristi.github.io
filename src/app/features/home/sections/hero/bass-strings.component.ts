@@ -76,10 +76,10 @@ export class BassStringsComponent {
 
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.strings = [
-      { yRatio: 0.62, freq: 98.0, lineWidth: 1.6, ...this.restState(3.8) },
-      { yRatio: 0.72, freq: 73.42, lineWidth: 2.1, ...this.restState(3.2) },
-      { yRatio: 0.82, freq: 55.0, lineWidth: 2.6, ...this.restState(2.6) },
-      { yRatio: 0.92, freq: 41.2, lineWidth: 3.2, ...this.restState(2.1) },
+      { yRatio: 0.15, freq: 98.0, lineWidth: 1.6, ...this.restState(3.8) },
+      { yRatio: 0.38, freq: 73.42, lineWidth: 2.1, ...this.restState(3.2) },
+      { yRatio: 0.62, freq: 55.0, lineWidth: 2.6, ...this.restState(2.6) },
+      { yRatio: 0.85, freq: 41.2, lineWidth: 3.2, ...this.restState(2.1) },
     ];
 
     this.zone.runOutsideAngular(() => {
@@ -92,7 +92,8 @@ export class BassStringsComponent {
       window.addEventListener('pointermove', onMove, { passive: true });
       window.addEventListener('pointerdown', onMove, { passive: true });
       document.addEventListener('pointerleave', onLeave);
-      window.addEventListener('resize', onResize);
+      const sizeObserver = new ResizeObserver(onResize);
+      sizeObserver.observe(canvas);
 
       const themeObserver = new MutationObserver(() => {
         this.readColors();
@@ -107,7 +108,7 @@ export class BassStringsComponent {
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerdown', onMove);
         document.removeEventListener('pointerleave', onLeave);
-        window.removeEventListener('resize', onResize);
+        sizeObserver.disconnect();
         themeObserver.disconnect();
         cancelAnimationFrame(this.rafId);
         this.audioCtx?.close();

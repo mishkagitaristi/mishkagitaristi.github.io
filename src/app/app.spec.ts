@@ -19,7 +19,7 @@ describe('App', () => {
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: 'contact', children: [] }]),
         provideNoopAnimations(),
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -87,5 +87,36 @@ describe('App', () => {
     await vi.waitFor(() =>
       expect(Number(pet.style.getPropertyValue('--look-x'))).toBeGreaterThan(0.9),
     );
+  });
+
+  it('drags the pet without following its link', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const pet = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('app-pet')!;
+    pet.setPointerCapture = vi.fn();
+    const fire = (target: EventTarget, type: string, clientX: number) =>
+      target.dispatchEvent(
+        new PointerEvent(type, { clientX, clientY: 0, pointerId: 1, isPrimary: true, bubbles: true }),
+      );
+    const click = () => {
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true });
+      const reachedLink = vi.fn((e: Event) => e.preventDefault());
+      const link = pet.querySelector('a')!;
+      link.addEventListener('click', reachedLink, { once: true });
+      link.dispatchEvent(event);
+      link.removeEventListener('click', reachedLink);
+      return reachedLink.mock.calls.length;
+    };
+
+    fire(pet, 'pointerdown', 0);
+    fire(window, 'pointermove', 60);
+    expect(pet.style.translate).not.toBe('');
+    fire(window, 'pointerup', 60);
+    expect(click()).toBe(0);
+
+    fire(pet, 'pointerdown', 60);
+    fire(window, 'pointermove', 62);
+    fire(window, 'pointerup', 62);
+    expect(click()).toBe(1);
   });
 });

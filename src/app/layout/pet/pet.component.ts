@@ -11,8 +11,12 @@ import { TranslateModule } from '@ngx-translate/core';
 
 /** Pointer distance (px) at which the owl looks as far sideways as it can. */
 const FULL_LOOK_DISTANCE = 240;
+/** Pointer travel (px) that turns a press into a drag instead of a click. */
+const DRAG_THRESHOLD = 5;
+/** Gap (px) kept between the dragged owl and the viewport edges. */
+const EDGE_GAP = 8;
 
-/** Corner owl that follows the pointer with its eyes and links to the contact page. */
+/** Draggable corner owl that watches the pointer and links to the contact page. */
 @Component({
   selector: 'app-pet',
   standalone: true,
@@ -67,6 +71,8 @@ const FULL_LOOK_DISTANCE = 240;
       right: calc(1rem + env(safe-area-inset-right, 0px));
       bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
       z-index: 90;
+      touch-action: none;
+      user-select: none;
     }
 
     .pet {
@@ -200,6 +206,24 @@ const FULL_LOOK_DISTANCE = 240;
       }
     }
 
+    /* On the left half of the screen the bubble opens to the right instead. */
+    :host(.pet-on-left) .pet__bubble {
+      right: auto;
+      left: 100%;
+      margin: 0 0 0 0.625rem;
+      border-radius: var(--radius-md) var(--radius-md) var(--radius-md) 4px;
+    }
+
+    :host(.pet-dragging) {
+      .pet {
+        cursor: grabbing;
+      }
+
+      .pet__bubble {
+        opacity: 0;
+      }
+    }
+
     @keyframes pet-blink {
       0%,
       94%,
@@ -223,9 +247,100 @@ export class PetComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly destroyRef = inject(DestroyRef);
   private rafId = 0;
+  /** Distance the owl has been dragged from its corner. */
+  private offset = { x: 0, y: 0 };
 
   constructor() {
-    afterNextRender(() => this.watchPointer());
+    afterNextRender(() => {
+      this.watchPointer();
+      this.enableDrag();
+    });
+  }
+
+  private enableDrag(): void {
+    const host = this.host;
+    let press: { id: number; x: number; y: number; offset: { x: number; y: number } } | null = null;
+    let dragged = false;
+
+    host.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || !e.isPrimary) {
+        return;
+      }
+      dragged = false;
+      press = { id: e.pointerId, x: e.clientX, y: e.clientY, offset: this.offset };
+    });
+
+    const onMove = (e: PointerEvent) => {
+      if (!press || e.pointerId !== press.id) {
+        return;
+      }
+      const dx = e.clientX - press.x;
+      const dy = e.clientY - press.y;
+      if (!dragged) {
+        if (Math.hypot(dx, dy) < DRAG_THRESHOLD) {
+          return;
+        }
+        dragged = true;
+        host.setPointerCapture(e.pointerId);
+        host.classList.add('pet-dragging');
+      }
+      this.moveTo(press.offset.x + dx, press.offset.y + dy);
+    };
+
+    const onEnd = (e: PointerEvent) => {
+      if (!press || e.pointerId !== press.id) {
+        return;
+      }
+      press = null;
+      host.classList.remove('pet-dragging');
+      // The click that ends a drag fires before this timer, so only that click is blocked.
+      setTimeout(() => (dragged = false));
+    };
+
+    host.addEventListener(
+      'click',
+      (e) => {
+        if (dragged) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      },
+      { capture: true },
+    );
+    // Stop the browser's own link dragging from taking over.
+    host.addEventListener('dragstart', (e) => e.preventDefault());
+
+    const onResize = () => this.moveTo(this.offset.x, this.offset.y);
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
+    window.addEventListener('resize', onResize);
+
+    this.destroyRef.onDestroy(() => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+      window.removeEventListener('resize', onResize);
+    });
+  }
+
+  /** Moves the owl to an offset from its corner, kept on screen and below the header. */
+  private moveTo(x: number, y: number): void {
+    if (!x && !y && !this.offset.x && !this.offset.y) {
+      return;
+    }
+    const root = document.documentElement;
+    // Layout position, which ignores `translate` even while it is still transitioning.
+    const { offsetLeft: homeLeft, offsetTop: homeTop, offsetWidth, offsetHeight } = this.host;
+    const header = parseFloat(getComputedStyle(root).getPropertyValue('--header-height')) || 0;
+    const clamp = (value: number, min: number, max: number) =>
+      Math.max(min, Math.min(max, value));
+
+    const left = clamp(homeLeft + x, EDGE_GAP, root.clientWidth - offsetWidth - EDGE_GAP);
+    const top = clamp(homeTop + y, header + EDGE_GAP, root.clientHeight - offsetHeight - EDGE_GAP);
+    this.offset = { x: left - homeLeft, y: top - homeTop };
+    this.host.style.translate = `${this.offset.x}px ${this.offset.y}px`;
+    this.host.classList.toggle('pet-on-left', left + offsetWidth / 2 < root.clientWidth / 2);
   }
 
   private watchPointer(): void {

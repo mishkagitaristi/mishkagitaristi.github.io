@@ -76,4 +76,16 @@ describe('App', () => {
     expect(menuButton.getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(menuButton);
   });
+
+  it('shows a pet that links to the contact page and looks toward the pointer', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const pet = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('app-pet')!;
+    expect(pet.querySelector('a')?.getAttribute('href')).toBe('/contact');
+
+    window.dispatchEvent(new MouseEvent('pointermove', { clientX: 500, clientY: 0 }));
+    await vi.waitFor(() =>
+      expect(Number(pet.style.getPropertyValue('--look-x'))).toBeGreaterThan(0.9),
+    );
+  });
 });

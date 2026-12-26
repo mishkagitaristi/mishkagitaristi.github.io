@@ -4,11 +4,12 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { FooterComponent } from '../footer/footer.component';
 import { HeaderComponent } from '../header/header.component';
+import { PetComponent } from '../pet/pet.component';
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterOutlet, HeaderComponent, FooterComponent, TranslateModule],
+  imports: [RouterOutlet, HeaderComponent, FooterComponent, PetComponent, TranslateModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a href="#main-content" class="skip-link">{{ 'a11y.skipToContent' | translate }}</a>
@@ -17,6 +18,7 @@ import { HeaderComponent } from '../header/header.component';
       <router-outlet />
     </main>
     <app-footer />
+    <app-pet />
   `,
   styles: `
     .main {

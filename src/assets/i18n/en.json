@@ -8,6 +8,9 @@
     "skills": "Skills",
     "contact": "Contact"
   },
+  "pet": {
+    "cta": "Contact me!"
+  },
   "hero": {
     "availability": "Available for projects · UTC+4",
     "headlineStart": "I build fast,",

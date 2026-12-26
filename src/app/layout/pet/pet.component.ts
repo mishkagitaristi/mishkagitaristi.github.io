@@ -15,6 +15,8 @@ const FULL_LOOK_DISTANCE = 240;
 const DRAG_THRESHOLD = 5;
 /** Gap (px) kept between the dragged owl and the viewport edges. */
 const EDGE_GAP = 8;
+/** Steepest lean (deg) while flying sideways. */
+const MAX_TILT = 20;
 
 /** Draggable corner owl that watches the pointer and links to the contact page. */
 @Component({
@@ -222,6 +224,58 @@ const EDGE_GAP = 8;
       .pet__bubble {
         opacity: 0;
       }
+
+      /* Flying: --tilt is the lean in degrees, set from the drag speed. */
+      .pet__owl {
+        transform: rotate(calc(var(--tilt, 0) * 1deg));
+        animation: pet-hover 440ms ease-in-out infinite alternate;
+      }
+
+      .pet__wing--left {
+        animation: pet-flap-left 110ms ease-in-out infinite alternate;
+      }
+
+      .pet__wing--right {
+        animation: pet-flap-right 110ms ease-in-out infinite alternate;
+      }
+
+      .pet__feet {
+        transform: translateY(5px);
+      }
+    }
+
+    .pet__feet {
+      transition: transform var(--transition-base);
+    }
+
+    @keyframes pet-hover {
+      from {
+        translate: 0 -3px;
+      }
+
+      to {
+        translate: 0 3px;
+      }
+    }
+
+    @keyframes pet-flap-left {
+      from {
+        transform: rotate(35deg) scale(1.25, 1.35);
+      }
+
+      to {
+        transform: rotate(125deg) scale(1.25, 1.35);
+      }
+    }
+
+    @keyframes pet-flap-right {
+      from {
+        transform: rotate(-35deg) scale(1.25, 1.35);
+      }
+
+      to {
+        transform: rotate(-125deg) scale(1.25, 1.35);
+      }
     }
 
     @keyframes pet-blink {
@@ -261,12 +315,16 @@ export class PetComponent {
     const host = this.host;
     let press: { id: number; x: number; y: number; offset: { x: number; y: number } } | null = null;
     let dragged = false;
+    let lastX = 0;
+    let levelOut: ReturnType<typeof setTimeout> | undefined;
+    const setTilt = (deg: number) => host.style.setProperty('--tilt', deg.toFixed(1));
 
     host.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || !e.isPrimary) {
         return;
       }
       dragged = false;
+      lastX = e.clientX;
       press = { id: e.pointerId, x: e.clientX, y: e.clientY, offset: this.offset };
     });
 
@@ -285,6 +343,11 @@ export class PetComponent {
         host.classList.add('pet-dragging');
       }
       this.moveTo(press.offset.x + dx, press.offset.y + dy);
+
+      setTilt(Math.max(-MAX_TILT, Math.min(MAX_TILT, (e.clientX - lastX) * 2)));
+      lastX = e.clientX;
+      clearTimeout(levelOut);
+      levelOut = setTimeout(() => setTilt(0), 120);
     };
 
     const onEnd = (e: PointerEvent) => {
@@ -317,6 +380,7 @@ export class PetComponent {
     window.addEventListener('resize', onResize);
 
     this.destroyRef.onDestroy(() => {
+      clearTimeout(levelOut);
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onEnd);
       window.removeEventListener('pointercancel', onEnd);

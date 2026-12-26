@@ -48,8 +48,12 @@ import { ThemeToggleComponent } from '@shared/components/theme-toggle/theme-togg
 
     .footer {
       border-top: 1px solid var(--border-subtle);
-      padding: 3rem 0 2rem;
+      padding: 3rem 0 5.5rem; /* keeps the last line clear of the corner pet */
       background: var(--bg-secondary);
+
+      @include mixins.respond-to(md) {
+        padding-bottom: 2rem;
+      }
     }
 
     .footer__inner {
